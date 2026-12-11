@@ -162,7 +162,7 @@ class PreviewLabel(QLabel):
 
 
 class OutlineRoot(QWidget):
-    """選択中のみウィンドウの輪郭を描画する。
+    """選択中かつマウスカーソルが乗っている時のみウィンドウの輪郭を描画する。
     ウィンドウ内のドラッグで移動、縁のドラッグでサイズ変更を行う。"""
 
     EDGE = 10
@@ -211,16 +211,24 @@ class OutlineRoot(QWidget):
         else:
             handle.startSystemMove()
 
+    def enterEvent(self, event) -> None:
+        self.update()
+        super().enterEvent(event)
+
+    def leaveEvent(self, event) -> None:
+        self.update()
+        super().leaveEvent(event)
+
     def paintEvent(self, event) -> None:
         painter = QPainter(self)
         painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_Source)
         painter.fillRect(self.rect(), Qt.GlobalColor.transparent)
         painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceOver)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        active = self.window().isActiveWindow()
+        show_outline = self.window().isActiveWindow() and self.underMouse()
         # ほぼ透明な塗りで、透過部分でもマウス操作を受け付ける
         painter.setBrush(QColor(255, 255, 255, 3))
-        if active:
+        if show_outline:
             pen = QPen(QColor(59, 130, 246, 255))
             pen.setWidth(3)
             painter.setPen(pen)

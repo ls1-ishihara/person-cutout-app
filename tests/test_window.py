@@ -92,16 +92,17 @@ class WindowTests(unittest.TestCase):
         self.assertEqual(settings.mosaic_block, 4)
         self.assertTrue(settings.diff_blocks)
 
-    def test_outline_is_blue_only_when_active(self):
+    def test_outline_is_blue_only_when_active_and_hovered(self):
         window = self.create_window()
         window.idle_hint.hide()
         root = window.centralWidget()
-        for active in (True, False):
-            with self.subTest(active=active):
-                with patch.object(window, "isActiveWindow", return_value=active):
+        for active, hovered in ((True, True), (True, False), (False, True), (False, False)):
+            with self.subTest(active=active, hovered=hovered):
+                with patch.object(window, "isActiveWindow", return_value=active), \
+                        patch.object(root, "underMouse", return_value=hovered):
                     image = root.grab().toImage()
                 edge = image.pixelColor(2, image.height() // 2)
-                if active:
+                if active and hovered:
                     self.assertEqual(edge.getRgb(), (59, 130, 246, 255))
                 else:
                     self.assertLessEqual(edge.alpha(), 3)
